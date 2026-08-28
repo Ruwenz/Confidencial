@@ -1,0 +1,1402 @@
+#<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planet Surfing — Directorio de surf en España</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+  :root{
+    --sand:#DCEEEC;
+    --sand-2:#CBE6E2;
+    --ink:#0E2A2C;
+    --ink-soft:#4C6B6A;
+    --teal:#12897E;
+    --teal-deep:#0A4A48;
+    --coral:#FF6B45;
+    --coral-deep:#DB4F2B;
+    --wax:#F0B429;
+    --wax-ink:#5C3D00;
+    --line:#D2E7E4;
+    --white:#FFFFFF;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(14,42,44,0.06);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:linear-gradient(160deg, #F3FAFA 0%, #EAF6F4 45%, #F1FAF8 100%);
+    background-attachment:fixed;
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    letter-spacing:-0.01em;
+    margin:0;
+  }
+  .mono{ font-family:'IBM Plex Mono',monospace; letter-spacing:0.02em; }
+  a{color:inherit;}
+  button{font-family:inherit;}
+
+  /* ---------- Header ---------- */
+  header.top{
+    background:linear-gradient(135deg, #0A4A48 0%, #0F6B64 60%, #12897E 100%);
+    background-image:
+      linear-gradient(135deg, #0A4A48 0%, #0F6B64 60%, #12897E 100%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='40' viewBox='0 0 120 40'%3E%3Cpath d='M0 20 Q15 8 30 20 T60 20 T90 20 T120 20' fill='none' stroke='white' stroke-opacity='0.05' stroke-width='1.5'/%3E%3Cpath d='M0 32 Q15 20 30 32 T60 32 T90 32 T120 32' fill='none' stroke='white' stroke-opacity='0.04' stroke-width='1.5'/%3E%3C/svg%3E");
+    background-repeat:no-repeat, repeat;
+    color:var(--white);
+    padding:28px 20px 0;
+    position:sticky;top:0;z-index:1000;
+    transition:box-shadow .2s, padding .25s ease;
+  }
+  header.top.is-scrolled{
+    padding:12px 20px 0;
+    box-shadow:0 6px 18px rgba(11,25,24,0.25);
+  }
+  .top-inner{max-width:1100px;margin:0 auto;}
+  .brand-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand-mark{
+    width:48px;height:48px;flex-shrink:0;
+    transition:width .25s ease, height .25s ease;
+    border-radius:50%;
+  }
+  .brand-mark svg{width:100%;height:100%;display:block;}
+  header.top.is-scrolled .brand-mark{width:32px;height:32px;}
+  .brand-name{font-size:26px;color:var(--white);transition:font-size .25s ease;}
+  header.top.is-scrolled .brand-name{font-size:18px;}
+  .brand-sub{
+    font-size:13px;color:#BFEFE1;margin-top:2px;
+    max-height:20px;opacity:1;overflow:hidden;
+    transition:max-height .25s ease, opacity .2s ease, margin .25s ease;
+  }
+  header.top.is-scrolled .brand-sub{max-height:0;opacity:0;margin-top:0;}
+  .enjambre-tag{
+    font-size:11px;color:#8FD6C2;text-transform:uppercase;letter-spacing:0.08em;
+  }
+  .header-cta-slot{position:relative;flex-shrink:0;}
+  .cta-add{
+    background:var(--coral);color:var(--white);border:none;
+    padding:11px 18px;border-radius:999px;font-size:14px;font-weight:600;
+    cursor:pointer;white-space:nowrap;
+    opacity:1;transform:scale(1);pointer-events:auto;
+    transition:opacity .3s ease, transform .3s ease;
+  }
+  @media (hover:hover){ .cta-add:hover{background:var(--coral-deep);} }
+  header.top.is-scrolled .cta-add{opacity:0;transform:scale(.85);pointer-events:none;}
+
+  .back-to-top-header{
+    background:rgba(255,255,255,0.15);color:var(--white);border:1px solid rgba(255,255,255,0.4);
+    width:40px;height:40px;border-radius:50%;font-size:18px;line-height:1;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+    position:absolute;top:2px;right:2px;
+    opacity:0;transform:scale(.85);pointer-events:none;
+    transition:opacity .3s ease, transform .3s ease;
+  }
+  @media (hover:hover){ .back-to-top-header:hover{background:rgba(255,255,255,0.28);} }
+  header.top.is-scrolled .back-to-top-header{opacity:1;transform:scale(1);pointer-events:auto;}
+
+  /* wave divider — swell line, signature element */
+  .swell{display:block;width:100%;height:44px;margin-top:22px;transition:height .25s ease, margin .25s ease, opacity .2s ease;}
+  header.top.is-scrolled .swell{height:14px;margin-top:8px;opacity:0.55;}
+  .swell path{fill:none;stroke:#7FD9CC;stroke-width:1.5;stroke-opacity:0.85;}
+  .swell path.b{stroke:#BFEFE1;opacity:0.5;}
+
+  /* ---------- Filters ---------- */
+  .filters-wrap{background:var(--sand-2);border-bottom:1px solid var(--line);}
+  .filters{
+    max-width:1100px;margin:0 auto;padding:18px 20px;
+    display:flex;flex-direction:column;gap:12px;
+  }
+  .filter-chips{
+    display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+  }
+  @media(max-width:640px){
+    .filter-chips{
+      flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;
+      padding-bottom:6px;
+    }
+    .filter-chips select, .filter-chips .chip-toggle{white-space:nowrap;flex-shrink:0;}
+  }
+  .filters input[type="text"]{
+    width:100%;padding:13px 18px;border-radius:999px;border:1px solid var(--line);
+    background:var(--white);font-size:16px;
+  }
+  select{
+    padding:10px 14px;border-radius:999px;border:1px solid var(--line);
+    background:var(--white);font-size:14px;color:var(--ink);
+  }
+  .chip-toggle{
+    padding:9px 14px;min-height:44px;border-radius:999px;border:1px solid var(--line);
+    background:var(--white);font-size:13px;cursor:pointer;color:var(--ink-soft);
+  }
+  .chip-toggle.active{background:var(--teal);border-color:var(--teal);color:var(--white);}
+  .chip-toggle.star.active{background:var(--wax);border-color:var(--wax);color:var(--wax-ink);}
+
+  /* ---------- Ad banner ---------- */
+  .ad-banner{
+    max-width:1100px;margin:18px auto 0;padding:0 20px;
+  }
+  .ad-inner{
+    border:1px dashed #C7BC9E;border-radius:12px;background:#FBF8EF;
+    padding:14px 18px;display:flex;align-items:center;justify-content:space-between;
+    gap:12px;flex-wrap:wrap;font-size:13px;color:var(--ink-soft);
+  }
+  .ad-inner b{color:var(--ink);}
+
+  /* ---------- Results ---------- */
+  main{max-width:1100px;margin:0 auto;padding:22px 20px 60px;}
+  .results-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;flex-wrap:wrap;gap:6px;}
+  .results-count{font-size:13px;color:var(--ink-soft);}
+  .view-toggle{display:flex;gap:6px;}
+  .view-toggle button{
+    padding:11px 15px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--white);
+    font-size:12px;font-weight:600;color:var(--ink-soft);cursor:pointer;
+  }
+  .view-toggle button.active{background:var(--teal);border-color:var(--teal);color:var(--white);}
+  #mapView{
+    height:440px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);
+    display:none;
+  }
+  .leaflet-popup-content{font-family:'Inter',sans-serif;}
+  .map-popup-title{font-family:'Fraunces',serif;font-weight:600;font-size:15px;margin:0 0 4px;}
+  .map-popup-open{
+    display:inline-block;margin-top:6px;font-size:12px;color:var(--teal);cursor:pointer;font-weight:600;
+  }
+  .grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;
+  }
+  .card{
+    background:var(--white);border:1px solid var(--line);border-radius:var(--radius);
+    padding:18px;cursor:pointer;box-shadow:var(--shadow);transition:transform .12s, box-shadow .12s;
+    display:flex;flex-direction:column;gap:10px;position:relative;
+  }
+  @media (hover:hover){ .card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(10,74,72,0.12);border-color:var(--teal);} }
+  .card.destacado{border-color:var(--wax);border-width:1.5px;}
+  .badge-destacado{
+    position:absolute;top:14px;right:14px;background:var(--wax);color:var(--wax-ink);
+    font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;
+    padding:4px 9px;border-radius:999px;
+  }
+  .card-top{display:flex;align-items:center;gap:12px;}
+  .logo-circ{
+    width:46px;height:46px;border-radius:50%;flex-shrink:0;
+    background:var(--teal);color:var(--white);display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif;font-weight:600;font-size:16px;
+  }
+  .card h3{font-size:17px;}
+  .card .prov{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;}
+  .tag{
+    font-size:11px;padding:4px 9px;border-radius:999px;background:var(--sand-2);color:var(--ink-soft);
+    border:1px solid var(--line);
+  }
+  .tag.serv-alquiler{background:#E1F0EC;color:var(--teal-deep);border-color:#BFE2D6;}
+  .tag.serv-venta{background:#FDEBE5;color:var(--coral-deep);border-color:#F6CFC1;}
+  .tag.serv-clases{background:#FFF3D6;color:var(--wax-ink);border-color:#F6E0A0;}
+  .tag.tag-deporte{background:#E3F2FD;color:#0D5C8C;border-color:#C3E3F5;font-weight:600;}
+  .card-desc{font-size:13px;color:var(--ink-soft);line-height:1.5;flex:1;}
+
+  .empty-state{
+    text-align:center;padding:60px 20px;color:var(--ink-soft);
+  }
+  .empty-state h3{margin-bottom:6px;color:var(--ink);}
+
+  /* ---------- Modal ---------- */
+  .overlay{
+    position:fixed;inset:0;background:rgba(11,25,24,0.55);z-index:5000;
+    display:flex;align-items:flex-start;justify-content:center;padding:32px 16px;
+    overflow-y:auto;
+  }
+  /* ---------- Panel de administración: pantalla completa ---------- */
+  .admin-screen{position:fixed;inset:0;background:var(--white);z-index:6000;overflow-y:auto;}
+  .admin-header{
+    position:sticky;top:0;background:var(--teal-deep);color:var(--white);
+    padding:18px 20px;display:flex;align-items:center;justify-content:space-between;z-index:2;
+  }
+  .admin-header h2{margin:0;font-size:19px;font-family:'Fraunces',serif;}
+  .admin-close{
+    background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.35);color:var(--white);
+    width:36px;height:36px;border-radius:50%;font-size:16px;cursor:pointer;flex-shrink:0;
+  }
+  .admin-tabs{
+    display:flex;gap:2px;padding:0 16px;background:var(--teal-deep);overflow-x:auto;
+    position:sticky;top:66px;z-index:2;
+  }
+  .admin-tab{
+    background:none;border:none;color:rgba(255,255,255,0.65);padding:12px 14px;
+    font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;
+    border-bottom:3px solid transparent;
+  }
+  .admin-tab.active{color:var(--white);border-bottom-color:var(--coral);}
+  .admin-content{max-width:900px;margin:0 auto;padding:20px;}
+  .admin-content h4{font-size:14px;color:var(--ink-soft);margin:22px 0 6px;text-transform:uppercase;letter-spacing:0.03em;}
+  .admin-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--sand-2);}
+  .admin-row-main{flex:1;min-width:0;cursor:pointer;background:none;border:none;text-align:left;padding:0;font-family:inherit;}
+  @media (hover:hover){ .admin-row-main:hover .admin-row-name{color:var(--teal);} }
+  .admin-row-name{font-weight:600;font-size:14px;color:var(--ink);}
+  .admin-row-sub{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+  .admin-empty{text-align:center;padding:36px 20px;color:var(--ink-soft);font-size:14px;}
+  .admin-placeholder{
+    text-align:center;padding:60px 24px;color:var(--ink-soft);font-size:14px;
+    background:var(--sand);border-radius:var(--radius);margin-top:16px;
+  }
+  .modal{
+    background:var(--white);border-radius:18px;max-width:640px;width:100%;
+    padding:0;box-shadow:0 20px 60px rgba(0,0,0,0.25);margin-bottom:32px;
+    max-height:calc(100vh - 64px);overflow-y:auto;
+  }
+  .modal-head{
+    background:var(--teal-deep);color:var(--white);padding:26px 26px 20px;border-radius:18px 18px 0 0;
+    position:sticky;top:0;z-index:2;
+  }
+  .modal-close{
+    position:absolute;top:16px;right:18px;background:rgba(255,255,255,0.15);border:none;color:var(--white);
+    width:44px;height:44px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1;
+  }
+  .cover-photo{
+    width:100%;height:180px;object-fit:cover;display:block;
+  }
+  .modal-body{padding:24px 26px 28px;}
+  .premium-wrap{position:relative;}
+  .premium-content.is-blurred{
+    filter:blur(4px);opacity:0.55;pointer-events:none;user-select:none;
+  }
+  .premium-overlay{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:600;color:var(--wax-ink);background:rgba(242,183,5,0.12);
+    border:1px dashed var(--wax);border-radius:10px;text-align:center;padding:6px 10px;
+  }
+  #miniMap{height:160px;border-radius:12px;overflow:hidden;border:1px solid var(--line);}
+  .modal-body h4{font-size:12px;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-soft);margin:20px 0 8px;}
+  .modal-body h4:first-child{margin-top:0;}
+  .contact-row{display:flex;gap:10px;font-size:14px;padding:6px 0;border-bottom:1px solid var(--sand-2);}
+  .contact-row span.k{color:var(--ink-soft);min-width:90px;flex-shrink:0;}
+  .social-row{display:flex;gap:10px;flex-wrap:wrap;}
+  .social-link{
+    width:44px;height:44px;border-radius:50%;background:var(--sand-2);border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;color:var(--ink-soft);text-decoration:none;
+  }
+  @media (hover:hover){ .social-link:hover{background:var(--teal);color:var(--white);border-color:var(--teal);} }
+  .social-link svg{width:18px;height:18px;pointer-events:none;}
+  .modal-actions{display:flex;gap:10px;margin-top:22px;}
+  .btn{
+    padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--white);
+    font-size:13px;font-weight:600;cursor:pointer;color:var(--ink);
+  }
+  .btn.primary{background:var(--teal);color:var(--white);border-color:var(--teal);}
+  @media (hover:hover){ .btn.primary:hover{background:var(--teal-deep);} }
+  .btn.danger{color:var(--coral-deep);}
+
+  /* ---------- Form ---------- */
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .form-grid .full{grid-column:1/-1;}
+  label{font-size:12px;color:var(--ink-soft);display:block;margin-bottom:5px;}
+  input[type="text"],input[type="tel"],input[type="email"],input[type="url"],textarea{
+    width:100%;padding:9px 12px;border-radius:9px;border:1px solid var(--line);font-size:14px;
+    font-family:inherit;background:var(--white);
+  }
+  textarea{resize:vertical;min-height:64px;}
+  fieldset{border:none;padding:0;margin:0;}
+  .check-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px;}
+  .check-row label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink);margin:0;}
+  .hint{font-size:12px;color:var(--ink-soft);margin-top:4px;}
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+    background:var(--ink);color:var(--white);padding:12px 20px;border-radius:999px;font-size:13px;
+    z-index:9999;opacity:0;transition:opacity .25s;pointer-events:none;
+  }
+  .toast.show{opacity:1;}
+  footer{
+    text-align:center;padding:26px 20px 40px;font-size:12px;color:var(--ink-soft);
+  }
+  @media(max-width:520px){
+    .form-grid{grid-template-columns:1fr;}
+    .brand-name{font-size:22px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand-row">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 48 48" width="48" height="48">
+            <defs>
+              <linearGradient id="brandGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#3E7BD6"/>
+                <stop offset="45%" stop-color="#B23FA0"/>
+                <stop offset="75%" stop-color="#F2A33C"/>
+                <stop offset="100%" stop-color="#F2604A"/>
+              </linearGradient>
+              <clipPath id="brandClip"><circle cx="24" cy="24" r="22"/></clipPath>
+            </defs>
+            <circle cx="24" cy="24" r="22" fill="none" stroke="url(#brandGrad)" stroke-width="2.4"/>
+            <g clip-path="url(#brandClip)">
+              <path d="M-4 30 Q 12 18, 24 28 T 52 26" fill="none" stroke="url(#brandGrad)" stroke-width="3.2" stroke-linecap="round"/>
+              <path d="M-4 37 Q 14 27, 24 35 T 52 34" fill="none" stroke="url(#brandGrad)" stroke-width="2.2" stroke-linecap="round" opacity="0.75"/>
+              <path d="M-4 22 Q 10 12, 22 20 T 52 18" fill="none" stroke="url(#brandGrad)" stroke-width="1.6" stroke-linecap="round" opacity="0.55"/>
+            </g>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">Planet Surfing</div>
+          <div class="brand-sub">Directorio de empresas de surf en España</div>
+        </div>
+      </div>
+      <div class="header-cta-slot">
+        <button class="cta-add" id="btnOpenCreate">+ Añadir empresa</button>
+        <button class="back-to-top-header" id="backToTopBtn" aria-label="Volver arriba" title="Volver arriba">↑</button>
+      </div>
+    </div>
+  </div>
+  <svg class="swell" viewBox="0 0 1100 44" preserveAspectRatio="none">
+    <path class="b" d="M0 28 Q 40 8, 80 28 T 160 28 T 240 28 T 320 28 T 400 28 T 480 28 T 560 28 T 640 28 T 720 28 T 800 28 T 880 28 T 960 28 T 1040 28 T 1100 28"/>
+    <path d="M0 20 Q 40 40, 80 20 T 160 20 T 240 20 T 320 20 T 400 20 T 480 20 T 560 20 T 640 20 T 720 20 T 800 20 T 880 20 T 960 20 T 1040 20 T 1100 20"/>
+  </svg>
+</header>
+
+<div class="filters-wrap">
+  <div class="filters">
+    <input type="text" id="fBuscar" placeholder="Buscar por nombre...">
+    <div class="filter-chips">
+      <select id="fProvincia"><option value="">Todas las provincias</option></select>
+      <button class="chip-toggle" data-serv="alquiler">Alquiler</button>
+      <button class="chip-toggle" data-serv="venta">Venta</button>
+      <button class="chip-toggle" data-serv="clases">Clases</button>
+      <button class="chip-toggle" data-tienda="web">Tienda web</button>
+      <button class="chip-toggle" data-tienda="fisica">Tienda física</button>
+      <button class="chip-toggle star" id="fDestacados">★ Destacados</button>
+    </div>
+    <div class="filter-chips" id="deporteChips"><select id="fDeporte"><option value="">Todos los deportes</option></select></div>
+  </div>
+</div>
+
+<div class="ad-banner">
+  <div class="ad-inner" id="adInner"></div>
+</div>
+
+<main>
+  <div class="results-head">
+    <h2 style="font-size:19px;">Empresas</h2>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div class="results-count" id="resultsCount"></div>
+      <div class="view-toggle">
+        <button id="viewListBtn" class="active">Lista</button>
+        <button id="viewMapBtn">Mapa</button>
+      </div>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div id="mapView"></div>
+  <div class="empty-state" id="emptyState" style="display:none;">
+    <h3>Sin resultados</h3>
+    <p>Prueba a cambiar los filtros o añade la primera empresa de esta zona.</p>
+  </div>
+</main>
+
+<footer>
+  Planet Surfing — el primer directorio del futuro Enjambre.
+  <div style="margin-top:8px;">
+    <a href="#" id="accessLink" style="color:var(--ink-soft);text-decoration:underline;font-size:12px;">Acceso empresas / administración</a>
+  </div>
+</footer>
+
+<div id="toast" class="toast"></div>
+<div id="modalRoot"></div>
+
+<script>
+const PROVINCIAS = ["Asturias","Cantabria","Gipuzkoa","Bizkaia","Lugo","A Coruña","Pontevedra","Cádiz","Huelva","Málaga","Granada","Almería","Murcia","Alicante","Valencia","Castellón","Tarragona","Barcelona","Girona","Las Palmas","Santa Cruz de Tenerife","Illes Balears"];
+const DEPORTES = ["Surf","Bodyboard","Skate","BMX","Deportes de nieve","Wake surf","Wing Foil","Windsurf","Paddle surf"];
+
+const PROVINCIA_COORDS = {
+  "Asturias":[43.36,-5.85],"Cantabria":[43.20,-3.98],"Gipuzkoa":[43.28,-2.18],"Bizkaia":[43.26,-2.92],
+  "Lugo":[43.01,-7.56],"A Coruña":[43.37,-8.40],"Pontevedra":[42.43,-8.64],"Cádiz":[36.53,-6.30],
+  "Huelva":[37.26,-6.95],"Málaga":[36.72,-4.42],"Granada":[36.90,-3.60],"Almería":[36.84,-2.46],
+  "Murcia":[37.75,-1.10],"Alicante":[38.35,-0.48],"Valencia":[39.47,-0.38],"Castellón":[39.99,-0.04],
+  "Tarragona":[41.12,1.25],"Barcelona":[41.39,2.17],"Girona":[41.98,2.82],"Las Palmas":[28.10,-15.41],
+  "Santa Cruz de Tenerife":[28.47,-16.25],"Illes Balears":[39.57,2.65]
+};
+const LOCALIDAD_COORDS = {
+  "Vejer de la Frontera":[36.25,-5.97],"Ribamontán al Mar":[43.44,-3.72],"Mundaka":[43.41,-2.70],
+  "Carballo":[43.21,-8.69],"Valencia":[39.47,-0.38],
+  "Málaga capital":[36.72,-4.42],"Marbella":[36.51,-4.89],"Fuengirola":[36.54,-4.62],
+  "Torremolinos":[36.62,-4.50],"Nerja":[36.75,-3.87],"Estepona":[36.43,-5.15],
+  "Rincón de la Victoria":[36.72,-4.28],"Vélez-Málaga":[36.78,-4.10],"Mijas":[36.60,-4.64],
+  "Benalmádena":[36.60,-4.52],"Tarifa":[36.01,-5.61],"Conil de la Frontera":[36.28,-6.09],
+  "Punta Umbría":[37.18,-6.96],"Isla Cristina":[37.20,-7.32],"Roquetas de Mar":[36.76,-2.61],
+  "Níjar":[36.85,-2.15],"Salobreña":[36.74,-3.59],"Motril":[36.75,-3.52],
+  "Zahara de los Atunes":[36.14,-5.85],"Matalascañas":[37.00,-6.55]
+};
+function getCoords(e){
+  return e.coords || LOCALIDAD_COORDS[e.localidad] || PROVINCIA_COORDS[e.provincia] || null;
+}
+
+const SEED = [
+  {id:"e1",deportes:["Surf"],nombre:"Salvamar Surf Shop",provincia:"Cádiz",localidad:"Vejer de la Frontera",servicios:["alquiler","venta","clases"],tiendaWeb:true,tiendaFisica:true,descripcion:"Escuela y tienda en El Palmar, especializada en principiantes y material de olas de arena.",direccion:"Playa de El Palmar, Vejer de la Frontera",telefono:"956 000 111",email:"hola@salvamarsurf.example",web:"https://salvamarsurf.example",ig:"@salvamarsurf",facebook:"",tiktok:"",horario:"L-D 9:00-19:00",anioFundacion:"2011",marcas:"Pukas, Rip Curl",idiomas:"Español, inglés",precio:"Clases desde 30€",destacado:false,accessCode:"1111"},
+  {id:"e2",deportes:["Surf"],nombre:"Cantábrico Surf Club",provincia:"Cantabria",localidad:"Ribamontán al Mar",servicios:["clases"],tiendaWeb:false,tiendaFisica:false,descripcion:"Clases de surf para todos los niveles en Somo, con material incluido.",direccion:"Playa de Somo, Ribamontán al Mar",telefono:"942 000 222",email:"info@cantabricosurf.example",web:"",ig:"@cantabricosurfclub",facebook:"",tiktok:"",horario:"L-D 10:00-18:00",anioFundacion:"2015",marcas:"",idiomas:"Español, inglés, francés",precio:"Clases desde 35€",destacado:false,accessCode:"2222"},
+  {id:"e3",deportes:["Surf"],nombre:"Mundaka Board Store",provincia:"Bizkaia",localidad:"Mundaka",servicios:["venta","alquiler"],tiendaWeb:true,tiendaFisica:true,descripcion:"Tablas shortboard y longboard, reparación y alquiler junto a la ola de Mundaka.",direccion:"Kanpantxu, Mundaka",telefono:"946 000 333",email:"tienda@mundakaboards.example",web:"https://mundakaboards.example",ig:"@mundakaboardstore",facebook:"",tiktok:"",horario:"M-S 10:00-14:00 / 17:00-20:00",anioFundacion:"2008",marcas:"Pyzel, Firewire",idiomas:"Español, euskera, inglés",precio:"Alquiler desde 20€/día",destacado:true,accessCode:"3333"},
+  {id:"e4",deportes:["Surf"],nombre:"Razo Surf & Neopreno",provincia:"A Coruña",localidad:"Carballo",servicios:["venta","clases"],tiendaWeb:false,tiendaFisica:true,descripcion:"Neoprenos, accesorios y clases particulares en la playa de Razo.",direccion:"Playa de Razo, Carballo",telefono:"981 000 444",email:"contacto@razosurf.example",web:"",ig:"@razosurf",facebook:"",tiktok:"",horario:"L-V 10:00-19:00",anioFundacion:"2017",marcas:"O'Neill",idiomas:"Español, gallego",precio:"Consultar",destacado:false,accessCode:"4444"},
+  {id:"e5",deportes:["Surf","Paddle surf"],nombre:"Levante Surf Rental",provincia:"Valencia",localidad:"Valencia",servicios:["alquiler"],tiendaWeb:true,tiendaFisica:false,descripcion:"Alquiler online con recogida en playa para toda la costa de Valencia.",direccion:"Playa de la Malvarrosa, Valencia",telefono:"963 000 555",email:"reservas@levantesurf.example",web:"https://levantesurf.example",ig:"@levantesurfrental",facebook:"",tiktok:"",horario:"L-D 9:00-20:00",anioFundacion:"2019",marcas:"",idiomas:"Español, inglés",precio:"Desde 15€/día",destacado:false,accessCode:"5555"},
+
+  {id:"m1",deportes:["Surf"],nombre:"Malagueta Surf School",provincia:"Málaga",localidad:"Málaga capital",servicios:["clases","alquiler"],tiendaWeb:false,tiendaFisica:true,descripcion:"Escuela junto a la playa de la Malagueta, especializada en iniciación y grupos reducidos.",direccion:"Paseo Marítimo, Málaga",telefono:"952 100 101",email:"info@malaguetasurf.example",web:"",ig:"@malaguetasurf",facebook:"MalaguetaSurfSchool",tiktok:"",horario:"L-D 9:00-19:00",anioFundacion:"2014",marcas:"",idiomas:"Español, inglés",precio:"Clases desde 28€",destacado:false,accessCode:"6001"},
+  {id:"m2",deportes:["Surf"],nombre:"Marbella Wave Store",provincia:"Málaga",localidad:"Marbella",servicios:["venta","alquiler"],tiendaWeb:true,tiendaFisica:true,descripcion:"Tienda especializada en tablas de longboard y accesorios premium para la Costa del Sol.",direccion:"Av. Ricardo Soriano, Marbella",telefono:"952 100 102",email:"tienda@marbellawave.example",web:"https://marbellawave.example",ig:"@marbellawavestore",facebook:"MarbellaWaveStore",tiktok:"@marbellawave",horario:"L-S 10:00-20:00",anioFundacion:"2009",marcas:"Firewire, Channel Islands",idiomas:"Español, inglés, ruso",precio:"Alquiler desde 25€/día",destacado:true,accessCode:"6002"},
+  {id:"m3",deportes:["Surf"],nombre:"Fuengirola Surf Camp",provincia:"Málaga",localidad:"Fuengirola",servicios:["clases"],tiendaWeb:false,tiendaFisica:false,descripcion:"Campamentos de surf para niños y adolescentes en verano.",direccion:"Playa de Fuengirola",telefono:"952 100 103",email:"campamentos@fuengirolasurf.example",web:"",ig:"@fuengirolasurfcamp",facebook:"",tiktok:"",horario:"Temporada de verano",anioFundacion:"2018",marcas:"",idiomas:"Español, inglés",precio:"Semana desde 120€",destacado:false,accessCode:"6003"},
+  {id:"m4",deportes:["Surf"],nombre:"Torremolinos Board Rental",provincia:"Málaga",localidad:"Torremolinos",servicios:["alquiler"],tiendaWeb:true,tiendaFisica:false,descripcion:"Alquiler rápido con reserva online y recogida en el paseo marítimo.",direccion:"Paseo Marítimo, Torremolinos",telefono:"952 100 104",email:"reservas@torreboardrental.example",web:"https://torreboardrental.example",ig:"@torreboardrental",facebook:"",tiktok:"",horario:"L-D 9:00-21:00",anioFundacion:"2020",marcas:"",idiomas:"Español, inglés",precio:"Desde 12€/día",destacado:false,accessCode:"6004"},
+  {id:"m5",deportes:["Surf"],nombre:"Nerja Surf & Sun",provincia:"Málaga",localidad:"Nerja",servicios:["clases","venta"],tiendaWeb:false,tiendaFisica:true,descripcion:"Escuela familiar con tienda de neoprenos y accesorios de playa.",direccion:"Playa de Burriana, Nerja",telefono:"952 100 105",email:"hola@nerjasurfsun.example",web:"",ig:"@nerjasurfsun",facebook:"NerjaSurfSun",tiktok:"",horario:"L-D 10:00-18:00",anioFundacion:"2016",marcas:"O'Neill, Billabong",idiomas:"Español, inglés",precio:"Clases desde 30€",destacado:false,accessCode:"6005"},
+  {id:"m6",deportes:["Surf"],nombre:"Estepona Longboard Club",provincia:"Málaga",localidad:"Estepona",servicios:["clases","alquiler","venta"],tiendaWeb:true,tiendaFisica:true,descripcion:"Club especializado en longboard clásico, con tienda propia y clases todo el año.",direccion:"Puerto de Estepona",telefono:"952 100 106",email:"club@esteponalongboard.example",web:"https://esteponalongboard.example",ig:"@esteponalongboard",facebook:"EsteponaLongboardClub",tiktok:"@esteponalb",horario:"L-D 9:00-19:00",anioFundacion:"2012",marcas:"Pukas, Bing",idiomas:"Español, inglés",precio:"Clases desde 32€",destacado:false,accessCode:"6006"},
+  {id:"m7",deportes:["Surf"],nombre:"Rincón Surf Point",provincia:"Málaga",localidad:"Rincón de la Victoria",servicios:["alquiler","clases"],tiendaWeb:false,tiendaFisica:false,descripcion:"Punto de alquiler y clases particulares a pie de playa, sin local fijo.",direccion:"Playa de Rincón de la Victoria",telefono:"952 100 107",email:"info@rinconsurfpoint.example",web:"",ig:"@rinconsurfpoint",facebook:"",tiktok:"",horario:"Fines de semana y verano",anioFundacion:"2021",marcas:"",idiomas:"Español",precio:"Desde 18€/hora",destacado:false,accessCode:"6007"},
+  {id:"m8",deportes:["Surf","Skate"],nombre:"Vélez Surf & Skate",provincia:"Málaga",localidad:"Vélez-Málaga",servicios:["venta"],tiendaWeb:true,tiendaFisica:true,descripcion:"Tienda combinada de surf y skate, con marcas propias de la zona.",direccion:"Calle Canalejas, Vélez-Málaga",telefono:"952 100 108",email:"tienda@velezsurfskate.example",web:"https://velezsurfskate.example",ig:"@velezsurfskate",facebook:"VelezSurfSkate",tiktok:"",horario:"L-S 10:00-14:00 / 17:00-20:30",anioFundacion:"2013",marcas:"Santa Cruz, Rip Curl",idiomas:"Español",precio:"Consultar",destacado:false,accessCode:"6008"},
+  {id:"m9",deportes:["Surf"],nombre:"Mijas Coast Surf",provincia:"Málaga",localidad:"Mijas",servicios:["clases","alquiler"],tiendaWeb:false,tiendaFisica:true,descripcion:"Escuela con enfoque en adultos principiantes y clases privadas.",direccion:"Playa de Mijas Costa",telefono:"952 100 109",email:"hola@mijascoastsurf.example",web:"",ig:"@mijascoastsurf",facebook:"",tiktok:"",horario:"L-D 9:00-18:00",anioFundacion:"2017",marcas:"",idiomas:"Español, inglés, alemán",precio:"Clases desde 33€",destacado:false,accessCode:"6009"},
+  {id:"m10",deportes:["Surf"],nombre:"Benalmádena Wave House",provincia:"Málaga",localidad:"Benalmádena",servicios:["alquiler","venta","clases"],tiendaWeb:true,tiendaFisica:true,descripcion:"Centro completo con tienda, escuela y alquiler frente al puerto deportivo.",direccion:"Puerto Marina, Benalmádena",telefono:"952 100 110",email:"info@wavehousebenalmadena.example",web:"https://wavehousebenalmadena.example",ig:"@wavehousebenalmadena",facebook:"WaveHouseBenalmadena",tiktok:"@wavehousebena",horario:"L-D 9:00-21:00",anioFundacion:"2010",marcas:"Pukas, Quiksilver, O'Neill",idiomas:"Español, inglés, sueco",precio:"Clases desde 29€",destacado:false,accessCode:"6010"},
+
+  {id:"a1",deportes:["Surf","Windsurf","Wing Foil"],nombre:"Tarifa Wind & Wave",provincia:"Cádiz",localidad:"Tarifa",servicios:["clases","alquiler","venta"],tiendaWeb:true,tiendaFisica:true,descripcion:"Centro de referencia en Tarifa para surf y windsurf, con tienda multimarca.",direccion:"Playa de Los Lances, Tarifa",telefono:"956 200 201",email:"info@tarifawindwave.example",web:"https://tarifawindwave.example",ig:"@tarifawindwave",facebook:"TarifaWindWave",tiktok:"@tarifaww",horario:"L-D 9:00-20:00",anioFundacion:"2005",marcas:"JS Industries, Rip Curl",idiomas:"Español, inglés, francés, alemán",precio:"Clases desde 35€",destacado:true,accessCode:"7001"},
+  {id:"a2",deportes:["Surf"],nombre:"Conil Surf House",provincia:"Cádiz",localidad:"Conil de la Frontera",servicios:["clases","alquiler"],tiendaWeb:false,tiendaFisica:true,descripcion:"Casa de surf con alojamiento y clases para todos los niveles.",direccion:"Playa de la Fontanilla, Conil",telefono:"956 200 202",email:"reservas@conilsurfhouse.example",web:"",ig:"@conilsurfhouse",facebook:"ConilSurfHouse",tiktok:"",horario:"L-D 9:00-19:00",anioFundacion:"2013",marcas:"",idiomas:"Español, inglés",precio:"Clases desde 30€",destacado:false,accessCode:"7002"},
+  {id:"a3",deportes:["Surf"],nombre:"Punta Umbría Surf Shop",provincia:"Huelva",localidad:"Punta Umbría",servicios:["venta","alquiler"],tiendaWeb:true,tiendaFisica:true,descripcion:"Tienda de referencia en la costa onubense, con taller de reparación propio.",direccion:"Av. Océano, Punta Umbría",telefono:"959 300 301",email:"tienda@puntaumbriasurf.example",web:"https://puntaumbriasurf.example",ig:"@puntaumbriasurf",facebook:"PuntaUmbriaSurfShop",tiktok:"",horario:"L-S 10:00-20:00",anioFundacion:"2011",marcas:"Pukas, Lost",idiomas:"Español",precio:"Alquiler desde 18€/día",destacado:false,accessCode:"7003"},
+  {id:"a4",deportes:["Surf"],nombre:"Isla Cristina Surf Academy",provincia:"Huelva",localidad:"Isla Cristina",servicios:["clases"],tiendaWeb:false,tiendaFisica:false,descripcion:"Academia enfocada en niños y adolescentes, con escuela federada.",direccion:"Playa Central, Isla Cristina",telefono:"959 300 302",email:"academia@islacristinasurf.example",web:"",ig:"@islacristinasurfacademy",facebook:"",tiktok:"",horario:"L-V 16:00-19:00, S-D 10:00-14:00",anioFundacion:"2019",marcas:"",idiomas:"Español",precio:"Clases desde 25€",destacado:false,accessCode:"7004"},
+  {id:"a5",deportes:["Surf","Bodyboard"],nombre:"Roquetas Surf & Bodyboard",provincia:"Almería",localidad:"Roquetas de Mar",servicios:["alquiler","venta"],tiendaWeb:false,tiendaFisica:true,descripcion:"Especialistas en bodyboard y surf para el levante almeriense.",direccion:"Paseo Marítimo, Roquetas de Mar",telefono:"950 400 401",email:"info@roquetasbodyboard.example",web:"",ig:"@roquetassurfbodyboard",facebook:"RoquetasSurfBodyboard",tiktok:"",horario:"L-D 10:00-20:00",anioFundacion:"2015",marcas:"Manta, Science",idiomas:"Español",precio:"Alquiler desde 15€/día",destacado:false,accessCode:"7005"},
+  {id:"a6",deportes:["Surf"],nombre:"Cabo de Gata Wave School",provincia:"Almería",localidad:"Níjar",servicios:["clases","alquiler"],tiendaWeb:true,tiendaFisica:false,descripcion:"Escuela en el entorno natural de Cabo de Gata, grupos muy reducidos.",direccion:"Playa de Los Genoveses, Níjar",telefono:"950 400 402",email:"escuela@cabodegatawave.example",web:"https://cabodegatawave.example",ig:"@cabodegatawaveschool",facebook:"",tiktok:"",horario:"Solo con reserva previa",anioFundacion:"2020",marcas:"",idiomas:"Español, inglés",precio:"Clases desde 38€",destacado:false,accessCode:"7006"},
+  {id:"a7",deportes:["Surf"],nombre:"Salobreña Surf Center",provincia:"Granada",localidad:"Salobreña",servicios:["clases","alquiler","venta"],tiendaWeb:true,tiendaFisica:true,descripcion:"Centro completo en la Costa Tropical granadina, abierto todo el año.",direccion:"Playa de la Guardia, Salobreña",telefono:"958 500 501",email:"info@salobrenasurf.example",web:"https://salobrenasurf.example",ig:"@salobrenasurfcenter",facebook:"SalobrenaSurfCenter",tiktok:"@salobrenasurf",horario:"L-D 9:00-19:00",anioFundacion:"2014",marcas:"Pukas, O'Neill",idiomas:"Español, inglés",precio:"Clases desde 30€",destacado:false,accessCode:"7007"},
+  {id:"a8",deportes:["Surf"],nombre:"Motril Surf & Neopreno",provincia:"Granada",localidad:"Motril",servicios:["venta"],tiendaWeb:false,tiendaFisica:true,descripcion:"Tienda de neoprenos y material técnico para la Costa Tropical.",direccion:"Calle Real, Motril",telefono:"958 500 502",email:"tienda@motrilsurf.example",web:"",ig:"@motrilsurfneopreno",facebook:"",tiktok:"",horario:"L-S 10:00-14:00 / 17:00-20:00",anioFundacion:"2009",marcas:"O'Neill, Xcel",idiomas:"Español",precio:"Consultar",destacado:false,accessCode:"7008"},
+  {id:"a9",deportes:["Surf"],nombre:"Zahara Surf Rental",provincia:"Cádiz",localidad:"Zahara de los Atunes",servicios:["alquiler"],tiendaWeb:true,tiendaFisica:false,descripcion:"Alquiler de temporada con entrega a domicilio en la zona de Zahara.",direccion:"Zahara de los Atunes",telefono:"956 200 203",email:"reservas@zaharasurfrental.example",web:"https://zaharasurfrental.example",ig:"@zaharasurfrental",facebook:"",tiktok:"",horario:"Temporada de verano",anioFundacion:"2021",marcas:"",idiomas:"Español, inglés",precio:"Desde 20€/día",destacado:false,accessCode:"7009"},
+  {id:"a10",deportes:["Surf"],nombre:"Matalascañas Surf Club",provincia:"Huelva",localidad:"Matalascañas",servicios:["clases","alquiler"],tiendaWeb:false,tiendaFisica:true,descripcion:"Club de surf familiar con más de una década en la playa de Matalascañas.",direccion:"Paseo Marítimo, Matalascañas",telefono:"959 300 303",email:"club@matalascanassurf.example",web:"",ig:"@matalascanassurfclub",facebook:"MatalascanasSurfClub",tiktok:"",horario:"L-D 9:00-19:00",anioFundacion:"2010",marcas:"",idiomas:"Español, inglés",precio:"Clases desde 27€",destacado:false,accessCode:"7010"},
+
+  {id:"real1",deportes:["Surf","Wing Foil"],nombre:"The Gallery Surf Shop",provincia:"Málaga",localidad:"Málaga capital",servicios:["venta","clases"],tiendaWeb:true,tiendaFisica:true,descripcion:"Tienda de surf y surfskate en Málaga capital con una selección de producto cuidada al detalle, además de escuela de wingfoil.",direccion:"Pasaje Villa Rosa, 8, 29004 Málaga",telefono:"",email:"",web:"https://www.thegallerysurfshop.com",ig:"thegallerysurfclub",facebook:"",tiktok:"",horario:"L-V 10:00-14:00 / 16:00-19:00, Sáb 10:00-14:00",anioFundacion:"",marcas:"Pukas, Channel Islands, Firewire, Lost, Hayden Shapes, JS Industries",idiomas:"",precio:"",destacado:false,accessCode:"9001",logoUrl:"https://www.thegallerysurfshop.com/cdn/shop/files/Captura_de_pantalla_2021-01-30_a_las_12.47.16_1200x1200.png?v=1613727545",coords:[36.670132,-4.469392]},
+  {id:"real2",deportes:["Surf","Skate","Deportes de nieve"],nombre:"Dreisog",provincia:"Málaga",localidad:"Fuengirola",servicios:["alquiler","venta","clases"],tiendaWeb:true,tiendaFisica:true,descripcion:"Tienda de surf, skate y snowboard en Fuengirola con más de veinte años de trayectoria, taller propio de reparación de tablas y escuela de surf.",direccion:"Paseo Marítimo Rey de España, 45, 29640 Fuengirola, Málaga",telefono:"952 663 558",email:"info@dreisog.com",web:"https://dreisog.com",ig:"dreisog",facebook:"dreisog",tiktok:"dreisog",horario:"",anioFundacion:"2007",marcas:"Vissla, Carhartt, Firewire, Pukas, O'Neill, Lost, Reef, Lib Tech, Santa Cruz",idiomas:"",precio:"",destacado:true,accessCode:"9002",logoUrl:"https://dreisog.com/wp-content/uploads/logo-dreisog.webp",fotoUrl:"https://dreisog.com/wp-content/uploads/somos-collage.webp",coords:[36.5396,-4.6237]}
+];
+SEED.forEach(e=>{ e.estado = 'aprobada'; });
+
+let empresas = [];
+const filters = { texto:"", provincia:"", servicios:new Set(), tiendas:new Set(), deporte:"", destacados:false };
+let currentView = 'list';
+let leafletMap = null;
+let clusterGroup = null;
+let detailMiniMap = null;
+
+/* ---------- Conexión a Supabase ---------- */
+const SUPABASE_URL = 'https://vsfgzewelxoocahunmpb.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzZmd6ZXdlbHhvb2NhaHVubXBiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc5MTE4ODUsImV4cCI6MjEwMzQ4Nzg4NX0.vgWmTuDGWHxqVA9HM99IFsFxksZn5GtZaiTwTMR6B7w';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// Convierte una fila de la base de datos (snake_case) al formato que usa la app (camelCase)
+function rowToEmpresa(r){
+  return {
+    id:r.id, nombre:r.nombre, provincia:r.provincia, localidad:r.localidad||'',
+    servicios:r.servicios||[], deportes:r.deportes||[],
+    tiendaWeb:r.tienda_web, tiendaFisica:r.tienda_fisica,
+    descripcion:r.descripcion||'', direccion:r.direccion||'', telefono:r.telefono||'',
+    email:r.email||'', web:r.web||'', ig:r.ig||'', facebook:r.facebook||'', tiktok:r.tiktok||'',
+    horario:r.horario||'', anioFundacion:r.anio_fundacion||'', marcas:r.marcas||'',
+    idiomas:r.idiomas||'', precio:r.precio||'', destacado:r.destacado,
+    accessCode:r.access_code, estado:r.estado,
+    logoUrl:r.logo_url||'', fotoUrl:r.foto_url||'',
+    coords:(r.lat!=null && r.lng!=null) ? [r.lat, r.lng] : undefined
+  };
+}
+// Convierte un objeto de la app (camelCase) al formato de columnas de la tabla (snake_case)
+function empresaToRow(e){
+  return {
+    nombre:e.nombre, provincia:e.provincia, localidad:e.localidad||null,
+    servicios:e.servicios||[], deportes:e.deportes||[],
+    tienda_web:!!e.tiendaWeb, tienda_fisica:!!e.tiendaFisica,
+    descripcion:e.descripcion||null, direccion:e.direccion||null, telefono:e.telefono||null,
+    email:e.email||null, web:e.web||null, ig:e.ig||null, facebook:e.facebook||null, tiktok:e.tiktok||null,
+    horario:e.horario||null, anio_fundacion:e.anioFundacion||null, marcas:e.marcas||null,
+    idiomas:e.idiomas||null, precio:e.precio||null, destacado:!!e.destacado,
+    access_code:e.accessCode, estado:e.estado,
+    logo_url:e.logoUrl||null, foto_url:e.fotoUrl||null,
+    lat:e.coords ? e.coords[0] : null, lng:e.coords ? e.coords[1] : null
+  };
+}
+
+async function loadEmpresas(){
+  const { data, error } = await sb.from('empresas').select('*');
+  if(error){ showToast('No se pudo conectar con la base de datos.'); empresas = []; return; }
+  if(!data || !data.length){
+    // Base de datos vacía (primer arranque): sembrar con los datos de ejemplo
+    const { data: inserted, error: insErr } = await sb.from('empresas').insert(SEED.map(empresaToRow)).select();
+    empresas = insErr ? [] : inserted.map(rowToEmpresa);
+  }else{
+    empresas = data.map(rowToEmpresa);
+  }
+}
+
+// Inserta una empresa nueva y añade la fila resultante (con su id real) al array local
+async function insertEmpresaRemote(e){
+  const { data, error } = await sb.from('empresas').insert(empresaToRow(e)).select().single();
+  if(error){ showToast('No se pudo guardar en la base de datos.'); return null; }
+  return rowToEmpresa(data);
+}
+// Actualiza una empresa existente (todos sus campos) por id
+async function updateEmpresaRemote(e){
+  const { error } = await sb.from('empresas').update(empresaToRow(e)).eq('id', e.id);
+  if(error){ showToast('No se pudieron guardar los cambios.'); return false; }
+  return true;
+}
+// Actualiza solo algunos campos (usado por el panel de admin: aprobar/destacar)
+async function patchEmpresaRemote(id, fields){
+  const { error } = await sb.from('empresas').update(fields).eq('id', id);
+  if(error){ showToast('No se pudo actualizar.'); return false; }
+  return true;
+}
+async function deleteEmpresaRemote(id){
+  const { error } = await sb.from('empresas').delete().eq('id', id);
+  if(error){ showToast('No se pudo eliminar.'); return false; }
+  return true;
+}
+
+/* ---------- Logo generator (icon + color per company, deterministic) ---------- */
+const LOGO_ICONS = [
+  (c)=>`<path d="M2 15c2-4 5-4 7 0s5 4 7 0" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round"/><path d="M2 10c2-4 5-4 7 0s5 4 7 0" fill="none" stroke="${c}" stroke-width="1.7" stroke-linecap="round" opacity="0.55"/>`,
+  (c)=>`<ellipse cx="12" cy="12" rx="3.4" ry="9.2" fill="none" stroke="${c}" stroke-width="1.6"/><line x1="12" y1="4" x2="12" y2="20" stroke="${c}" stroke-width="1" opacity="0.5"/>`,
+  (c)=>`<circle cx="12" cy="12" r="3.6" fill="none" stroke="${c}" stroke-width="1.6"/><g stroke="${c}" stroke-width="1.6" stroke-linecap="round"><line x1="12" y1="3" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="21"/><line x1="3" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="21" y2="12"/><line x1="5.6" y1="5.6" x2="7.6" y2="7.6"/><line x1="16.4" y1="16.4" x2="18.4" y2="18.4"/><line x1="5.6" y1="18.4" x2="7.6" y2="16.4"/><line x1="16.4" y1="7.6" x2="18.4" y2="5.6"/></g>`,
+  (c)=>`<line x1="12" y1="4" x2="12" y2="18" stroke="${c}" stroke-width="1.6"/><circle cx="12" cy="5.5" r="1.6" fill="none" stroke="${c}" stroke-width="1.4"/><line x1="8" y1="10" x2="16" y2="10" stroke="${c}" stroke-width="1.4"/><path d="M6 15c1 3 4 4.5 6 4.5s5-1.5 6-4.5" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/>`,
+  (c)=>`<g stroke="${c}" stroke-width="1.5" stroke-linecap="round"><line x1="12" y1="20" x2="12" y2="9"/><path d="M12 9c-3-1-5-4-5-7 3 0 5.5 2.5 5.5 5.5"/><path d="M12 9c3-1 5-4 5-7 -3 0-5.5 2.5-5.5 5.5"/><path d="M12 13c-2.4-.6-4-2.6-4-4.9 2.3 0 4.2 1.8 4.2 4.2"/><path d="M12 13c2.4-.6 4-2.6 4-4.9 -2.3 0-4.2 1.8-4.2 4.2"/></g>`
+];
+const LOGO_COLORS = ['#0A4A48','#12897E','#FF6B45','#1E6E63','#2E9C8F'];
+function hashStr(str){ let h=0; for(let i=0;i<str.length;i++){ h=(h*31+str.charCodeAt(i))|0; } return Math.abs(h); }
+function logoSvg(e, size){
+  const icon = LOGO_ICONS[hashStr(e.id) % LOGO_ICONS.length];
+  const color = LOGO_COLORS[hashStr(e.nombre) % LOGO_COLORS.length];
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" style="background:${color}1A;border-radius:50%;">${icon(color)}</svg>`;
+}
+function renderLogo(e, size){
+  if(e.logoUrl){
+    const fallback = escapeAttr(logoSvg(e, size));
+    return `<img src="${escapeAttr(e.logoUrl)}" alt="Logo de ${escapeAttr(e.nombre)}" width="${size}" height="${size}"
+      style="border-radius:50%;object-fit:cover;background:var(--white);border:1px solid var(--line);flex-shrink:0;"
+      data-fallback="${fallback}" onerror="this.outerHTML=this.dataset.fallback;">`;
+  }
+  return logoSvg(e, size);
+}
+
+/* ---------- Social links ---------- */
+function handleToUrl(base, value){
+  if(!value) return '';
+  let v = value.trim().replace(/^@/, '');
+  if(/^https?:\/\//i.test(value.trim())) return value.trim();
+  return base + v;
+}
+const ICON_IG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg>`;
+const ICON_FB = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 4h-2.5A3.5 3.5 0 0 0 9 7.5V10H7v3h2v7h3v-7h2.5l.5-3H12V7.8c0-.7.4-1 1-1h2z"/></svg>`;
+const ICON_TT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 4v9.5a3 3 0 1 1-2.4-2.9"/><path d="M14 4c.4 2.2 2 3.8 4.2 4.1"/></svg>`;
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+function initials(name){
+  return name.split(' ').filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
+}
+
+function populateProvinciaSelect(){
+  const sel = document.getElementById('fProvincia');
+  PROVINCIAS.slice().sort((a,b)=>a.localeCompare(b,'es')).forEach(p=>{
+    const o = document.createElement('option'); o.value=p; o.textContent=p; sel.appendChild(o);
+  });
+}
+
+function populateDeporteSelect(){
+  const sel = document.getElementById('fDeporte');
+  DEPORTES.forEach(d=>{
+    const o = document.createElement('option'); o.value = d; o.textContent = d; sel.appendChild(o);
+  });
+}
+
+const LANG_FLAGS = {
+  'español':'🇪🇸','castellano':'🇪🇸','gallego':'🇪🇸','euskera':'🇪🇸','catalán':'🇪🇸','catalan':'🇪🇸',
+  'inglés':'🇬🇧','ingles':'🇬🇧','francés':'🇫🇷','frances':'🇫🇷','alemán':'🇩🇪','aleman':'🇩🇪',
+  'sueco':'🇸🇪','ruso':'🇷🇺','italiano':'🇮🇹','portugués':'🇵🇹','portugues':'🇵🇹','holandés':'🇳🇱','holandes':'🇳🇱'
+};
+function formatIdiomas(str){
+  if(!str) return '🇪🇸 España';
+  return str.split(',').map(part=>{
+    const raw = part.trim();
+    const flag = LANG_FLAGS[raw.toLowerCase()] || '';
+    return (flag ? flag+' ' : '') + escapeHtml(raw);
+  }).join(', ');
+}
+
+function normalizeText(str){
+  return (str||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+}
+
+function matchesFilters(e){
+  if(e.estado !== 'aprobada') return false;
+  if(filters.texto){
+    const t = normalizeText(filters.texto);
+    const enNombre = normalizeText(e.nombre).includes(t);
+    const enLocalidad = normalizeText(e.localidad).includes(t);
+    if(!enNombre && !enLocalidad) return false;
+  }
+  if(filters.provincia && e.provincia !== filters.provincia) return false;
+  if(filters.servicios.size && ![...filters.servicios].every(s=>e.servicios.includes(s))) return false;
+  if(filters.deporte && !(e.deportes||[]).includes(filters.deporte)) return false;
+  if(filters.tiendas.has('web') && !e.tiendaWeb) return false;
+  if(filters.tiendas.has('fisica') && !e.tiendaFisica) return false;
+  if(filters.destacados && !e.destacado) return false;
+  return true;
+}
+
+const BANNERS = [
+  { texto:"Espacio publicitario · llega a un público 100% surfero", cta:"Reserva este banner — contacta con Planet Surfing" },
+  { texto:"¿Tu marca aquí? Miles de surfistas ven este espacio cada mes", cta:"Anúnciate en Planet Surfing" },
+  { texto:"Llega a toda la comunidad de surf, skate y deportes de nieve de España", cta:"Reserva tu banner" },
+  { texto:"Espacio publicitario disponible en el directorio de surf más completo", cta:"Contacta con nosotros" },
+  { texto:"Destaca tu negocio ante un público 100% interesado en deportes de tabla", cta:"Solicita información" }
+];
+function renderRandomBanner(){
+  const b = BANNERS[Math.floor(Math.random()*BANNERS.length)];
+  const cont = document.getElementById('adInner');
+  if(!cont) return;
+  cont.innerHTML = `<span>${escapeHtml(b.texto)}</span><span><b>${escapeHtml(b.cta)}</b></span>`;
+}
+
+const randomWeights = new Map();
+function getWeight(id){
+  if(!randomWeights.has(id)) randomWeights.set(id, Math.random());
+  return randomWeights.get(id);
+}
+
+function buildDisplayOrder(list){
+  const premiumCount = filters.provincia ? 3 : 5;
+  const premiumPool = list.filter(e=>e.destacado).sort((a,b)=>getWeight(a.id)-getWeight(b.id));
+  const featured = premiumPool.slice(0, premiumCount);
+  const featuredIds = new Set(featured.map(e=>e.id));
+  const rest = list.filter(e=>!featuredIds.has(e.id)).sort((a,b)=>getWeight(a.id)-getWeight(b.id));
+  return [...featured, ...rest];
+}
+
+function render(){
+  const filtered = empresas.filter(matchesFilters);
+  const list = buildDisplayOrder(filtered);
+  document.getElementById('resultsCount').textContent = list.length + (list.length===1 ? ' empresa' : ' empresas');
+  document.getElementById('emptyState').style.display = list.length ? 'none' : 'block';
+
+  if(currentView === 'map'){
+    document.getElementById('grid').style.display = 'none';
+    document.getElementById('mapView').style.display = 'block';
+    renderMap(list);
+    return;
+  }
+  document.getElementById('grid').style.display = 'grid';
+  document.getElementById('mapView').style.display = 'none';
+
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  list.forEach(e=>{
+    const card = document.createElement('div');
+    card.className = 'card' + (e.destacado ? ' destacado' : '');
+    card.innerHTML = `
+      ${e.destacado ? '<span class="badge-destacado">Destacado</span>' : ''}
+      <div class="card-top">
+        ${renderLogo(e, 46)}
+        <div>
+          <h3>${escapeHtml(e.nombre)}</h3>
+          <div class="prov">${escapeHtml(e.localidad ? e.localidad+', ' : '')}${escapeHtml(e.provincia)}</div>
+        </div>
+      </div>
+      <div class="card-desc">${escapeHtml(e.descripcion||'')}</div>
+      <div class="tags">
+        ${(e.deportes||[]).map(d=>`<span class="tag tag-deporte">${escapeHtml(d)}</span>`).join('')}
+        ${e.servicios.map(s=>`<span class="tag serv-${s}">${servLabel(s)}</span>`).join('')}
+        ${e.tiendaWeb ? '<span class="tag">Tienda web</span>' : ''}
+        ${e.tiendaFisica ? '<span class="tag">Tienda física</span>' : ''}
+      </div>
+    `;
+    card.addEventListener('click', ()=>openDetail(e.id));
+    grid.appendChild(card);
+  });
+}
+
+function renderMap(list){
+  const container = document.getElementById('mapView');
+  if(!leafletMap){
+    leafletMap = L.map(container).setView([37.6,-4.5], 6);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom:18,
+      attribution:'&copy; OpenStreetMap'
+    }).addTo(leafletMap);
+
+    // Control de geolocalización: centra el mapa en la posición del usuario
+    const LocateControl = L.Control.extend({
+      options:{position:'topleft'},
+      onAdd: function(){
+        const btn = L.DomUtil.create('button', 'leaflet-bar');
+        btn.innerHTML = '📍';
+        btn.title = 'Ir a mi ubicación';
+        btn.style.cssText = 'width:34px;height:34px;min-width:34px;min-height:34px;background:#fff;border:none;cursor:pointer;font-size:16px;';
+        L.DomEvent.disableClickPropagation(btn);
+        btn.onclick = ()=>{
+          if(!navigator.geolocation){ showToast('Este navegador no permite geolocalización.'); return; }
+          showToast('Buscando tu ubicación…');
+          navigator.geolocation.getCurrentPosition(
+            pos => leafletMap.setView([pos.coords.latitude, pos.coords.longitude], 12),
+            err => {
+              const msgs = {
+                1: 'Permiso de ubicación denegado. Revisa los permisos de este sitio.',
+                2: 'No se pudo determinar tu ubicación ahora mismo.',
+                3: 'La solicitud de ubicación ha tardado demasiado.'
+              };
+              showToast(msgs[err.code] || 'No se pudo obtener tu ubicación.');
+            },
+            { timeout:10000 }
+          );
+        };
+        return btn;
+      }
+    });
+    leafletMap.addControl(new LocateControl());
+
+    clusterGroup = L.markerClusterGroup({ maxClusterRadius:50 });
+    leafletMap.addLayer(clusterGroup);
+  }else{
+    leafletMap.invalidateSize();
+  }
+  clusterGroup.clearLayers();
+
+  const pts = [];
+  list.forEach(e=>{
+    const c = getCoords(e);
+    if(!c) return;
+    const marker = L.circleMarker(c, {
+      radius: e.destacado ? 9 : 7,
+      color: e.destacado ? '#DB9A17' : '#0A4A48',
+      fillColor: e.destacado ? '#F0B429' : '#12897E',
+      fillOpacity:0.85, weight:2
+    });
+    const popupId = 'pop_' + e.id;
+    marker.bindPopup(`
+      <p class="map-popup-title">${escapeHtml(e.nombre)}</p>
+      <div style="font-size:12px;color:#3E4E4B;">${escapeHtml(e.localidad ? e.localidad+', ' : '')}${escapeHtml(e.provincia)}</div>
+      <span class="map-popup-open" id="${popupId}">Ver ficha</span>
+    `);
+    marker.on('popupopen', ()=>{
+      const el = document.getElementById(popupId);
+      if(el) el.onclick = ()=>openDetail(e.id);
+    });
+    clusterGroup.addLayer(marker);
+    pts.push(c);
+  });
+  if(pts.length){
+    leafletMap.fitBounds(pts, {padding:[30,30], maxZoom:11});
+  }
+}
+
+function servLabel(s){ return {alquiler:'Alquiler',venta:'Venta',clases:'Clases'}[s] || s; }
+
+function escapeHtml(str){
+  const d = document.createElement('div'); d.textContent = str || ''; return d.innerHTML;
+}
+
+/* ---------- Detail modal ---------- */
+function openDetail(id){
+  const e = empresas.find(x=>x.id===id);
+  if(!e) return;
+  const root = document.getElementById('modalRoot');
+  root.innerHTML = `
+  <div class="overlay" id="ov">
+    <div class="modal">
+      <div class="modal-head">
+        <button class="modal-close" id="closeBtn">✕</button>
+        <div style="display:flex;align-items:center;gap:14px;">
+          <div style="background:var(--white);border-radius:50%;padding:3px;">${renderLogo(e, 46)}</div>
+          <div>
+            <h3 style="color:var(--white);font-size:21px;">${escapeHtml(e.nombre)}</h3>
+            <div class="mono" style="font-size:12px;color:#BFEFE1;margin-top:3px;">${escapeHtml(e.localidad ? e.localidad+', ' : '')}${escapeHtml(e.provincia)}</div>
+          </div>
+        </div>
+      </div>
+      ${e.fotoUrl ? `<img class="cover-photo" src="${escapeAttr(e.fotoUrl)}" alt="Fotografía de ${escapeAttr(e.nombre)}" onerror="this.style.display='none';">` : ''}
+      <div class="modal-body">
+        <h4>Sobre la empresa</h4>
+        <p style="font-size:14px;line-height:1.6;">${escapeHtml(e.descripcion||'Sin descripción todavía.')}</p>
+
+        <h4>Deportes</h4>
+        <div class="tags">
+          ${(e.deportes||[]).map(d=>`<span class="tag tag-deporte">${escapeHtml(d)}</span>`).join('') || '<span class="hint">Sin deportes indicados</span>'}
+        </div>
+
+        <h4>Servicios</h4>
+        <div class="tags">
+          ${e.servicios.map(s=>`<span class="tag serv-${s}">${servLabel(s)}</span>`).join('') || '<span class="hint">Sin servicios indicados</span>'}
+          ${e.tiendaWeb ? '<span class="tag">Tienda web</span>' : ''}
+          ${e.tiendaFisica ? '<span class="tag">Tienda física</span>' : ''}
+        </div>
+
+        <h4>Datos prácticos</h4>
+        <div class="premium-wrap">
+          <div class="premium-content ${e.destacado ? '' : 'is-blurred'}">
+            <div class="contact-row"><span class="k">Horario</span><span>${escapeHtml(e.horario||'—')}</span></div>
+            <div class="contact-row"><span class="k">Precio orientativo</span><span>${escapeHtml(e.precio||'—')}</span></div>
+            <div class="contact-row"><span class="k">Idiomas</span><span>${formatIdiomas(e.idiomas)}</span></div>
+            <div class="contact-row"><span class="k">Marcas</span><span>${escapeHtml(e.marcas||'—')}</span></div>
+            <div class="contact-row"><span class="k">Desde</span><span>${escapeHtml(e.anioFundacion||'—')}</span></div>
+          </div>
+          ${!e.destacado ? '<div class="premium-overlay">Disponible en fichas destacadas</div>' : ''}
+        </div>
+
+        <h4>Contacto</h4>
+        <div class="contact-row"><span class="k">Dirección</span><span>${escapeHtml(e.direccion||'—')}</span></div>
+        <div class="contact-row"><span class="k">Teléfono</span><span>${escapeHtml(e.telefono||'—')}</span></div>
+        <div class="contact-row"><span class="k">Email</span><span>${escapeHtml(e.email||'—')}</span></div>
+        ${e.web ? `<div class="contact-row"><span class="k">Web</span><span><a href="${escapeAttr(e.web)}" target="_blank" rel="noopener">${escapeHtml(e.web)}</a></span></div>` : ''}
+
+        ${(e.ig || e.facebook || e.tiktok) ? `<h4>Redes sociales</h4><div class="premium-wrap">
+          <div class="premium-content ${e.destacado ? '' : 'is-blurred'}">
+            <div class="social-row">
+              ${e.ig ? `<a class="social-link" href="${escapeAttr(handleToUrl('https://instagram.com/', e.ig))}" target="_blank" rel="noopener" aria-label="Instagram">${ICON_IG}</a>` : ''}
+              ${e.facebook ? `<a class="social-link" href="${escapeAttr(handleToUrl('https://facebook.com/', e.facebook))}" target="_blank" rel="noopener" aria-label="Facebook">${ICON_FB}</a>` : ''}
+              ${e.tiktok ? `<a class="social-link" href="${escapeAttr(handleToUrl('https://tiktok.com/@', e.tiktok))}" target="_blank" rel="noopener" aria-label="TikTok">${ICON_TT}</a>` : ''}
+            </div>
+          </div>
+          ${!e.destacado ? '<div class="premium-overlay">Disponible en fichas destacadas</div>' : ''}
+        </div>` : ''}
+
+        ${getCoords(e) ? `<h4>Ubicación</h4><div id="miniMap"></div>` : ''}
+
+        <div class="modal-actions">
+          <button class="btn primary" id="editBtn">Gestionar ficha</button>
+          <button class="btn" id="shareBtn">Compartir</button>
+          <button class="btn" id="closeBtn2">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+  document.getElementById('closeBtn').onclick = closeModal;
+  document.getElementById('closeBtn2').onclick = closeModal;
+  document.getElementById('ov').addEventListener('click', ev=>{ if(ev.target.id==='ov') closeModal(); });
+  document.getElementById('editBtn').onclick = ()=>requestAccessCode(e.id);
+  document.getElementById('shareBtn').onclick = ()=>shareCompany(e);
+
+  const coords = getCoords(e);
+  if(coords){
+    const miniEl = document.getElementById('miniMap');
+    if(miniEl){
+      detailMiniMap = L.map(miniEl, { zoomControl:false, attributionControl:false, dragging:false, scrollWheelZoom:false }).setView(coords, 13);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:18 }).addTo(detailMiniMap);
+      L.circleMarker(coords, { radius:8, color:'#0A4A48', fillColor:'#12897E', fillOpacity:0.9, weight:2 }).addTo(detailMiniMap);
+    }
+  }
+}
+
+function closeModal(){
+  if(detailMiniMap){ detailMiniMap.remove(); detailMiniMap = null; }
+  document.getElementById('modalRoot').innerHTML = '';
+}
+
+async function shareCompany(e){
+  const lugar = e.localidad ? `${e.localidad}, ${e.provincia}` : e.provincia;
+  const texto = `Mira lo que he encontrado en Planet Surfing: ${e.nombre} — ${lugar}\n${e.descripcion || ''}\n${e.telefono ? 'Tel: '+e.telefono : ''}${e.web ? '\n'+e.web : ''}`;
+  const encoded = encodeURIComponent(texto);
+  const shareLayer = document.createElement('div');
+  shareLayer.innerHTML = `
+  <div class="overlay" id="ovShare">
+    <div class="modal" style="max-width:380px;">
+      <div class="modal-head">
+        <button class="modal-close" id="closeShareBtn">✕</button>
+        <h3 style="color:var(--white);font-size:18px;">Compartir ficha</h3>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <a class="btn" href="https://wa.me/?text=${encoded}" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;text-decoration:none;">💬 WhatsApp</a>
+          <a class="btn" href="mailto:?subject=${encodeURIComponent(e.nombre)}&body=${encoded}" style="display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;text-decoration:none;">✉️ Email</a>
+          <a class="btn" href="sms:?body=${encoded}" style="display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;text-decoration:none;">📱 SMS</a>
+          <button class="btn" id="copyShareBtn" style="min-height:44px;">📋 Copiar texto</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+  document.body.appendChild(shareLayer);
+  const closeShare = ()=>{ shareLayer.remove(); };
+  document.getElementById('closeShareBtn').onclick = closeShare;
+  document.getElementById('ovShare').addEventListener('click', ev=>{ if(ev.target.id==='ovShare') closeShare(); });
+  document.getElementById('copyShareBtn').onclick = async ()=>{
+    try{
+      await navigator.clipboard.writeText(texto);
+      showToast('Texto copiado al portapapeles.');
+    }catch(err){
+      showToast('No se ha podido copiar en este dispositivo.');
+    }
+  };
+}
+
+/* ---------- Access code gate for editing ---------- */
+function requestAccessCode(id){
+  const e = empresas.find(x=>x.id===id);
+  const code = prompt('Introduce el código de gestión de tu ficha (te lo facilitamos al darte de alta):');
+  if(code === null) return;
+  if(code === e.accessCode){
+    openForm(e);
+  }else{
+    showToast('Código incorrecto.');
+  }
+}
+
+/* ---------- Create / edit form ---------- */
+function openForm(existing, onDone){
+  const isEdit = !!existing;
+  const returnTo = onDone || closeModal;
+  const e = existing || {id:generateId(),nombre:'',provincia:'',localidad:'',servicios:[],deportes:[],tiendaWeb:false,tiendaFisica:false,descripcion:'',direccion:'',telefono:'',email:'',web:'',ig:'',facebook:'',tiktok:'',horario:'',anioFundacion:'',marcas:'',idiomas:'',precio:'',destacado:false,accessCode:String(Math.floor(1000+Math.random()*9000))};
+  const root = document.getElementById('modalRoot');
+  root.innerHTML = `
+  <div class="overlay" id="ov">
+    <div class="modal">
+      <div class="modal-head">
+        <button class="modal-close" id="closeBtn">✕</button>
+        <h3 style="color:var(--white);font-size:19px;">${isEdit ? 'Gestionar ficha' : 'Añadir empresa'}</h3>
+      </div>
+      <div class="modal-body">
+        <form id="companyForm">
+          <div class="form-grid">
+            <div class="full">
+              <label>Nombre de la empresa</label>
+              <input type="text" id="fld_nombre" required value="${escapeAttr(e.nombre)}">
+            </div>
+            <div>
+              <label>Provincia</label>
+              <select id="fld_provincia" required></select>
+            </div>
+            <div>
+              <label>Localidad</label>
+              <input type="text" id="fld_localidad" value="${escapeAttr(e.localidad)}">
+            </div>
+            <div>
+              <label>Teléfono</label>
+              <input type="tel" id="fld_telefono" value="${escapeAttr(e.telefono)}">
+            </div>
+            <div class="full">
+              <label>Descripción</label>
+              <textarea id="fld_descripcion">${escapeHtml(e.descripcion)}</textarea>
+            </div>
+            <div class="full">
+              <label>Dirección</label>
+              <input type="text" id="fld_direccion" value="${escapeAttr(e.direccion)}">
+            </div>
+            <div>
+              <label>Email</label>
+              <input type="email" id="fld_email" value="${escapeAttr(e.email)}">
+            </div>
+            <div>
+              <label>Web</label>
+              <input type="url" id="fld_web" value="${escapeAttr(e.web)}">
+            </div>
+            <div>
+              <label>Horario</label>
+              <input type="text" id="fld_horario" value="${escapeAttr(e.horario)}">
+            </div>
+            <div>
+              <label>Año de fundación</label>
+              <input type="text" id="fld_anio" value="${escapeAttr(e.anioFundacion)}">
+            </div>
+            <div>
+              <label>Precio orientativo</label>
+              <input type="text" id="fld_precio" value="${escapeAttr(e.precio)}">
+            </div>
+            <div>
+              <label>Idiomas</label>
+              <input type="text" id="fld_idiomas" value="${escapeAttr(e.idiomas)}">
+            </div>
+            <div class="full">
+              <label>Marcas con las que trabaja</label>
+              <input type="text" id="fld_marcas" value="${escapeAttr(e.marcas)}">
+            </div>
+            <div>
+              <label>Instagram</label>
+              <input type="text" id="fld_ig" value="${escapeAttr(e.ig)}">
+            </div>
+            <div>
+              <label>Facebook</label>
+              <input type="text" id="fld_facebook" value="${escapeAttr(e.facebook)}">
+            </div>
+            <div class="full">
+              <label>TikTok</label>
+              <input type="text" id="fld_tiktok" value="${escapeAttr(e.tiktok)}">
+            </div>
+            <div class="full">
+              <label>Deportes que ofrece</label>
+              <div class="check-row">
+                ${DEPORTES.map((d,i)=>`<label><input type="checkbox" class="chk-deporte" data-deporte="${escapeAttr(d)}" ${(e.deportes||[]).includes(d)?'checked':''}> ${escapeHtml(d)}</label>`).join('')}
+              </div>
+            </div>
+            <div class="full">
+              <label>Servicios</label>
+              <div class="check-row">
+                <label><input type="checkbox" id="s_alquiler" ${e.servicios.includes('alquiler')?'checked':''}> Alquiler</label>
+                <label><input type="checkbox" id="s_venta" ${e.servicios.includes('venta')?'checked':''}> Venta</label>
+                <label><input type="checkbox" id="s_clases" ${e.servicios.includes('clases')?'checked':''}> Clases</label>
+              </div>
+            </div>
+            <div class="full">
+              <label>Tienda</label>
+              <div class="check-row">
+                <label><input type="checkbox" id="t_web" ${e.tiendaWeb?'checked':''}> Tienda web</label>
+                <label><input type="checkbox" id="t_fisica" ${e.tiendaFisica?'checked':''}> Tienda física</label>
+              </div>
+            </div>
+            <div class="full">
+              <label>URL del logo</label>
+              <input type="url" id="fld_logo" placeholder="https://..." value="${escapeAttr(e.logoUrl||'')}">
+            </div>
+            <div class="full">
+              <label>URL de la foto de portada</label>
+              <input type="url" id="fld_foto" placeholder="https://..." value="${escapeAttr(e.fotoUrl||'')}">
+            </div>
+            <div>
+              <label>Latitud (para el mapa)</label>
+              <input type="number" step="any" id="fld_lat" value="${e.coords ? e.coords[0] : ''}">
+            </div>
+            <div>
+              <label>Longitud (para el mapa)</label>
+              <input type="number" step="any" id="fld_lng" value="${e.coords ? e.coords[1] : ''}">
+            </div>
+          </div>
+          ${!isEdit ? `<p class="hint">Al crear la ficha se generará un código de gestión para poder editarla más adelante.</p>` : ''}
+          <div class="modal-actions">
+            <button type="submit" class="btn primary">${isEdit ? 'Guardar cambios' : 'Crear ficha'}</button>
+            ${isEdit ? '<button type="button" class="btn danger" id="deleteBtn">Eliminar ficha</button>' : ''}
+            <button type="button" class="btn" id="cancelBtn">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>`;
+
+  const provSel = document.getElementById('fld_provincia');
+  PROVINCIAS.slice().sort((a,b)=>a.localeCompare(b,'es')).forEach(p=>{
+    const o = document.createElement('option'); o.value=p; o.textContent=p;
+    if(p===e.provincia) o.selected = true;
+    provSel.appendChild(o);
+  });
+
+  document.getElementById('closeBtn').onclick = returnTo;
+  document.getElementById('cancelBtn').onclick = returnTo;
+  document.getElementById('ov').addEventListener('click', ev=>{ if(ev.target.id==='ov') returnTo(); });
+
+  if(isEdit){
+    document.getElementById('deleteBtn').onclick = async ()=>{
+      if(confirm('¿Seguro que quieres eliminar esta ficha? Esta acción no se puede deshacer.')){
+        const ok = await deleteEmpresaRemote(e.id);
+        if(ok){
+          empresas = empresas.filter(x=>x.id!==e.id);
+          render();
+          returnTo();
+          showToast('Ficha eliminada.');
+        }
+      }
+    };
+  }
+
+  document.getElementById('companyForm').addEventListener('submit', async ev=>{
+    ev.preventDefault();
+    const nombre = document.getElementById('fld_nombre').value.trim();
+    const provincia = document.getElementById('fld_provincia').value;
+    if(!nombre || !provincia){ showToast('Falta el nombre o la provincia.'); return; }
+
+    e.nombre = nombre;
+    e.provincia = provincia;
+    e.localidad = document.getElementById('fld_localidad').value.trim();
+    e.telefono = document.getElementById('fld_telefono').value.trim();
+    e.descripcion = document.getElementById('fld_descripcion').value.trim();
+    e.direccion = document.getElementById('fld_direccion').value.trim();
+    e.email = document.getElementById('fld_email').value.trim();
+    e.web = document.getElementById('fld_web').value.trim();
+    e.horario = document.getElementById('fld_horario').value.trim();
+    e.anioFundacion = document.getElementById('fld_anio').value.trim();
+    e.precio = document.getElementById('fld_precio').value.trim();
+    e.idiomas = document.getElementById('fld_idiomas').value.trim();
+    e.marcas = document.getElementById('fld_marcas').value.trim();
+    e.ig = document.getElementById('fld_ig').value.trim();
+    e.facebook = document.getElementById('fld_facebook').value.trim();
+    e.tiktok = document.getElementById('fld_tiktok').value.trim();
+    e.servicios = ['alquiler','venta','clases'].filter(s=>document.getElementById('s_'+s).checked);
+    e.deportes = Array.from(document.querySelectorAll('.chk-deporte:checked')).map(chk=>chk.dataset.deporte);
+    e.tiendaWeb = document.getElementById('t_web').checked;
+    e.tiendaFisica = document.getElementById('t_fisica').checked;
+    e.logoUrl = document.getElementById('fld_logo').value.trim();
+    e.fotoUrl = document.getElementById('fld_foto').value.trim();
+    const lat = parseFloat(document.getElementById('fld_lat').value);
+    const lng = parseFloat(document.getElementById('fld_lng').value);
+    e.coords = (!isNaN(lat) && !isNaN(lng)) ? [lat,lng] : undefined;
+
+    if(!isEdit){
+      e.estado = 'pendiente';
+      const saved = await insertEmpresaRemote(e);
+      if(!saved) return; // el error ya se mostró en el toast
+      Object.assign(e, saved);
+      empresas.push(e);
+    }else{
+      const ok = await updateEmpresaRemote(e);
+      if(!ok) return;
+    }
+    render();
+    if(!isEdit){
+      closeModal();
+      alert('Ficha creada. Quedará pendiente de revisión antes de publicarse en el directorio.\\n\\nGuarda este código de gestión para poder editarla mientras tanto:\\n\\n' + e.accessCode);
+    }else{
+      returnTo();
+      showToast('Cambios guardados.');
+    }
+  });
+}
+
+function generateId(){
+  if(typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID();
+  return 'id-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+}
+
+function escapeAttr(str){ return (str||'').replace(/"/g,'&quot;'); }
+
+/* ---------- Filter wiring ---------- */
+function wireFilters(){
+  document.getElementById('fBuscar').addEventListener('input', ev=>{ filters.texto = ev.target.value; render(); });
+  document.getElementById('fProvincia').addEventListener('change', ev=>{
+    filters.provincia = ev.target.value;
+    randomWeights.clear(); // al entrar en una provincia (o volver a "todas"), el orden vuelve a rotar
+    render();
+  });
+  document.querySelectorAll('.chip-toggle[data-serv]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const s = btn.dataset.serv;
+      if(filters.servicios.has(s)){ filters.servicios.delete(s); btn.classList.remove('active'); }
+      else { filters.servicios.add(s); btn.classList.add('active'); }
+      render();
+    });
+  });
+  document.querySelectorAll('.chip-toggle[data-tienda]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const t = btn.dataset.tienda;
+      if(filters.tiendas.has(t)){ filters.tiendas.delete(t); btn.classList.remove('active'); }
+      else { filters.tiendas.add(t); btn.classList.add('active'); }
+      render();
+    });
+  });
+  document.getElementById('fDeporte').addEventListener('change', ev=>{ filters.deporte = ev.target.value; render(); });
+  document.getElementById('fDestacados').addEventListener('click', function(){
+    filters.destacados = !filters.destacados;
+    this.classList.toggle('active');
+    render();
+  });
+  document.getElementById('btnOpenCreate').addEventListener('click', ()=>openForm(null));
+  document.getElementById('viewListBtn').addEventListener('click', ()=>{
+    currentView = 'list';
+    document.getElementById('viewListBtn').classList.add('active');
+    document.getElementById('viewMapBtn').classList.remove('active');
+    render();
+  });
+  document.getElementById('viewMapBtn').addEventListener('click', ()=>{
+    currentView = 'map';
+    document.getElementById('viewMapBtn').classList.add('active');
+    document.getElementById('viewListBtn').classList.remove('active');
+    render();
+  });
+  document.getElementById('accessLink').addEventListener('click', ev=>{
+    ev.preventDefault();
+    openAccessChooser();
+  });
+}
+
+/* ---------- Acceso empresas / administración ---------- */
+// La contraseña no se guarda en texto plano: solo su hash SHA-256, calculado en el navegador.
+const ADMIN_PASSCODE_HASH = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';
+async function sha256Hex(text){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+function openAccessChooser(){
+  const root = document.getElementById('modalRoot');
+  root.innerHTML = `
+  <div class="overlay" id="ov">
+    <div class="modal" style="max-width:400px;">
+      <div class="modal-head">
+        <button class="modal-close" id="closeBtn">✕</button>
+        <h3 style="color:var(--white);font-size:19px;">Acceso</h3>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:14px;color:var(--ink-soft);margin-top:0;">¿Qué quieres hacer?</p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <button class="btn primary" id="btnBusinessAccess" style="min-height:44px;">Soy una empresa — gestionar mi ficha</button>
+          <button class="btn" id="btnAdminAccess" style="min-height:44px;">Soy administrador</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+  document.getElementById('closeBtn').onclick = closeModal;
+  document.getElementById('ov').addEventListener('click', ev=>{ if(ev.target.id==='ov') closeModal(); });
+  document.getElementById('btnBusinessAccess').onclick = businessAccessFlow;
+  document.getElementById('btnAdminAccess').onclick = adminAccessFlow;
+}
+
+function businessAccessFlow(){
+  const code = prompt('Introduce el código de gestión de tu ficha:');
+  if(code === null) return;
+  const found = empresas.find(x=>x.accessCode === code.trim());
+  if(found){
+    closeModal();
+    openForm(found);
+  }else{
+    showToast('No se ha encontrado ninguna ficha con ese código.');
+  }
+}
+
+async function adminAccessFlow(){
+  const pass = prompt('Contraseña de administrador:');
+  if(pass === null) return;
+  const hash = await sha256Hex(pass.trim());
+  if(hash === ADMIN_PASSCODE_HASH){
+    openAdminPanel();
+  }else{
+    showToast('Contraseña incorrecta.');
+  }
+}
+
+let adminActiveTab = 'pendientes';
+
+function openAdminPanel(tab){
+  adminActiveTab = tab || adminActiveTab || 'pendientes';
+  const root = document.getElementById('modalRoot');
+  root.innerHTML = `
+  <div class="admin-screen" id="adminScreen">
+    <div class="admin-header">
+      <h2>Panel de administración</h2>
+      <button class="admin-close" id="adminCloseBtn" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="admin-tabs">
+      <button class="admin-tab" data-tab="pendientes">Pendientes</button>
+      <button class="admin-tab" data-tab="publicadas">Publicadas</button>
+      <button class="admin-tab" data-tab="suscripciones">Suscripciones</button>
+    </div>
+    <div class="admin-content" id="adminContent"></div>
+  </div>`;
+  document.getElementById('adminCloseBtn').onclick = closeModal;
+  document.querySelectorAll('.admin-tab').forEach(btn=>{
+    btn.addEventListener('click', ()=>{ adminActiveTab = btn.dataset.tab; renderAdminBody(); });
+  });
+  renderAdminBody();
+}
+
+function renderAdminBody(){
+  document.querySelectorAll('.admin-tab').forEach(btn=>{
+    btn.classList.toggle('active', btn.dataset.tab === adminActiveTab);
+  });
+  const content = document.getElementById('adminContent');
+  if(!content) return;
+
+  if(adminActiveTab === 'suscripciones'){
+    content.innerHTML = `
+      <div class="admin-placeholder">
+        <strong style="display:block;font-size:15px;color:var(--ink);margin-bottom:6px;">Gestión de suscripciones</strong>
+        Próximamente podrás gestionar aquí los pagos y suscripciones de las fichas destacadas.
+      </div>`;
+    return;
+  }
+
+  const isPending = adminActiveTab === 'pendientes';
+  const lista = isPending
+    ? empresas.filter(e=>e.estado === 'pendiente')
+    : empresas.filter(e=>e.estado === 'aprobada').sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
+
+  function row(e){
+    return `
+    <div class="admin-row">
+      ${renderLogo(e, 34)}
+      <button type="button" class="admin-row-main" data-open-id="${e.id}">
+        <div class="admin-row-name">${escapeHtml(e.nombre)}</div>
+        <div class="admin-row-sub">${escapeHtml(e.localidad ? e.localidad+', ' : '')}${escapeHtml(e.provincia)}</div>
+      </button>
+      ${isPending ? `
+        <button class="btn primary" data-action="aprobar" data-id="${e.id}" style="min-height:38px;padding:8px 12px;font-size:12px;">Aprobar</button>
+        <button class="btn danger" data-action="rechazar" data-id="${e.id}" style="min-height:38px;padding:8px 12px;font-size:12px;">Rechazar</button>
+      ` : `
+        <button class="btn ${e.destacado ? 'primary' : ''}" data-action="destacar" data-id="${e.id}" style="min-height:38px;padding:8px 12px;font-size:12px;">${e.destacado ? '★ Destacada' : 'Destacar'}</button>
+        <button class="btn danger" data-action="eliminar" data-id="${e.id}" style="min-height:38px;padding:8px 12px;font-size:12px;">Eliminar</button>
+      `}
+    </div>`;
+  }
+
+  content.innerHTML = `
+    <h4>${isPending ? 'Pendientes de aprobación' : 'Publicadas'} (${lista.length})</h4>
+    ${lista.length ? lista.map(row).join('') : '<p class="admin-empty">' + (isPending ? 'No hay fichas pendientes.' : 'No hay fichas publicadas.') + '</p>'}
+    <p class="hint" style="margin-top:14px;">Toca el nombre de una empresa para ver y editar todos sus campos.</p>
+  `;
+
+  content.querySelectorAll('button[data-open-id]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const emp = empresas.find(x=>x.id===btn.dataset.openId);
+      if(emp) openForm(emp, ()=>openAdminPanel(adminActiveTab));
+    });
+  });
+
+  content.querySelectorAll('button[data-action]').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      const id = btn.dataset.id;
+      const action = btn.dataset.action;
+      const emp = empresas.find(x=>x.id===id);
+      if(!emp) return;
+      let ok = true;
+      if(action === 'aprobar'){
+        ok = await patchEmpresaRemote(id, { estado:'aprobada' });
+        if(ok) emp.estado = 'aprobada';
+      }else if(action === 'rechazar'){
+        if(!confirm('¿Rechazar y eliminar esta ficha pendiente?')) return;
+        ok = await deleteEmpresaRemote(id);
+        if(ok) empresas = empresas.filter(x=>x.id!==id);
+      }else if(action === 'destacar'){
+        ok = await patchEmpresaRemote(id, { destacado: !emp.destacado });
+        if(ok) emp.destacado = !emp.destacado;
+      }else if(action === 'eliminar'){
+        if(!confirm('¿Eliminar esta ficha publicada? Esta acción no se puede deshacer.')) return;
+        ok = await deleteEmpresaRemote(id);
+        if(ok) empresas = empresas.filter(x=>x.id!==id);
+      }
+      if(ok){
+        render();
+        renderAdminBody();
+      }
+    });
+  });
+}
+
+function wireScrollUi(){
+  const header = document.querySelector('header.top');
+  const onScroll = ()=>{
+    header.classList.toggle('is-scrolled', window.scrollY > 12);
+  };
+  window.addEventListener('scroll', onScroll, { passive:true });
+  onScroll();
+
+  document.getElementById('backToTopBtn').addEventListener('click', ()=>{
+    window.scrollTo({ top:0, behavior:'smooth' });
+  });
+}
+
+(async function init(){
+  populateProvinciaSelect();
+  populateDeporteSelect();
+  wireFilters();
+  wireScrollUi();
+  renderRandomBanner();
+  await loadEmpresas();
+  render();
+})();
+</script>
+</body>
+</html>
